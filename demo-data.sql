@@ -43,6 +43,60 @@ VALUES
     ('Baltic demonstracinis juodraštis', 200, 220, 130, false, 1),
     ('Nordic demonstracinis juodraštis', 210, 220, 130, false, 2);
 
+INSERT INTO processors (name, price, socket, power_consumptionw, company_id)
+VALUES
+    ('Intel Core i5-13600KF', 210, 'LGA1700', 181, 1),
+    ('Intel Core i5-13500', 205, 'LGA1700', 154, 2);
+
+INSERT INTO graphics_card (name, price, length_mm, power_consumptionw, published, company_id)
+VALUES
+    ('MSI GeForce RTX 4070 Gaming X Trio 12G', 350, 338, 215, true, 1),
+    ('ASUS ROG Strix GeForce RTX 4070 SUPER OC 12G', 390, 339, 220, true, 2);
+
+INSERT INTO power_supplies (name, price, wattage, company_id)
+VALUES
+    ('Corsair RM650e 650 W', 95, 650, 1),
+    ('be quiet! Pure Power 12 M 750 W', 110, 750, 2);
+
+INSERT INTO computer_cases (name, price, max_gpu_length_mm, max_cooler_height_mm, company_id)
+VALUES
+    ('Fractal Design Meshify C', 75, 315, 170, 1),
+    ('Fractal Design Define Mini C', 80, 315, 170, 2);
+
+WITH added_motherboards AS (
+INSERT INTO motherboards (name, price, socket, memory_type, company_id)
+VALUES
+    ('MSI PRO B760M-A WIFI', 165, 'LGA1700', 'DDR5', 1),
+    ('ASUS PRIME B760M-A WIFI', 160, 'LGA1700', 'DDR5', 2)
+    RETURNING id
+    )
+INSERT INTO motherboard_storage_types (motherboard_id, storage_type)
+SELECT board.id, supported.storage_type
+FROM added_motherboards board
+         CROSS JOIN (VALUES ('M2_2280_PCIE'), ('SATA_2_5')) AS supported(storage_type);
+
+INSERT INTO memory_modules (name, price, memory_type, capacity_gb, company_id)
+VALUES
+    ('Kingston FURY Beast 32 GB DDR5-5600', 85, 'DDR5', 32, 1),
+    ('Corsair Vengeance 32 GB DDR5-5600', 89, 'DDR5', 32, 2);
+
+INSERT INTO storage_drives (name, price, interface_type, capacity_gb, company_id)
+VALUES
+    ('Samsung 870 EVO 1 TB', 68, 'SATA_2_5', 1000, 1),
+    ('Crucial MX500 1 TB', 65, 'SATA_2_5', 1000, 2);
+
+WITH added_coolers AS (
+INSERT INTO coolers (name, price, height_mm, company_id)
+VALUES
+    ('Thermalright Phantom Spirit 120 SE', 45, 154, 1),
+    ('ARCTIC Freezer 36', 40, 159, 2)
+    RETURNING id
+    )
+INSERT INTO cooler_sockets (cooler_id, socket)
+SELECT cooler.id, supported.socket
+FROM added_coolers cooler
+         CROSS JOIN (VALUES ('LGA1700'), ('LGA1851'), ('AM4'), ('AM5')) AS supported(socket);
+
 PERFORM setval(pg_get_serial_sequence('companies', 'id'), 2);
 END;
 $$;
