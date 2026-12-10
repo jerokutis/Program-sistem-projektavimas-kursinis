@@ -32,28 +32,43 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        AuthenticationEntryPoint authenticationRequired = (request, response, exception) ->
-                writeError(response, HttpServletResponse.SC_UNAUTHORIZED, "Prisijunkite su galiojančia įmonės paskyra");
+        AuthenticationEntryPoint authenticationRequired =
+                (request, response, exception) ->
+                        writeError(
+                                response,
+                                HttpServletResponse.SC_UNAUTHORIZED,
+                                "Prisijunkite su galiojančia įmonės paskyra");
 
         http.csrf(AbstractHttpConfigurer::disable);
         http.formLogin(AbstractHttpConfigurer::disable);
         http.httpBasic(basic -> basic.authenticationEntryPoint(authenticationRequired));
         http.logout(AbstractHttpConfigurer::disable);
         http.requestCache(AbstractHttpConfigurer::disable);
-        http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        http.sessionManagement(
+                session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
-        http.exceptionHandling(errors -> errors.authenticationEntryPoint(authenticationRequired)
-                .accessDeniedHandler((request, response, exception) ->
-                        writeError(response, HttpServletResponse.SC_FORBIDDEN, "Neturite teisės atlikti šio veiksmo.")));
+        http.exceptionHandling(
+                errors ->
+                        errors.authenticationEntryPoint(authenticationRequired)
+                                .accessDeniedHandler(
+                                        (request, response, exception) ->
+                                                writeError(
+                                                        response,
+                                                        HttpServletResponse.SC_FORBIDDEN,
+                                                        "Neturite teisės atlikti šio veiksmo.")));
 
         String companyPath = "/api/companies/{companyId:[0-9]+}";
-        String componentPath = companyPath + "/{component:processors|motherboards|memories|graphics-cards|storages|power-supplies|coolers|cases}";
+        String componentPath =
+                companyPath
+                        + "/{component:processors|motherboards|memories|graphics-cards|storages|power-supplies|coolers|cases}";
         String supplierCardsPath = companyPath + "/management/graphics-cards";
         String companySettingsPath = companyPath + "/management/settings";
         String supplierOrdersPath = companyPath + "/management/orders";
 
-        AuthorizationManager<RequestAuthorizationContext> supplierRead = companyAccess(CompanyRole.EMPLOYEE, CompanyRole.ADMIN);
-        AuthorizationManager<RequestAuthorizationContext> supplierWrite = companyAccess(CompanyRole.ADMIN);
+        AuthorizationManager<RequestAuthorizationContext> supplierRead =
+                companyAccess(CompanyRole.EMPLOYEE, CompanyRole.ADMIN);
+        AuthorizationManager<RequestAuthorizationContext> supplierWrite =
+                companyAccess(CompanyRole.ADMIN);
 
         http.authorizeHttpRequests(
                 authorize ->
@@ -93,7 +108,8 @@ public class SecurityConfig {
                                         supplierCardsPath + "/{cardId:[0-9]+}/publish")
                                 .access(supplierWrite)
                                 .requestMatchers(
-                                        HttpMethod.DELETE, companyPath + "/management/{category}/{productId:[0-9]+}")
+                                        HttpMethod.DELETE,
+                                        companyPath + "/management/{category}/{productId:[0-9]+}")
                                 .access(supplierWrite)
                                 .anyRequest()
                                 .denyAll());
@@ -106,18 +122,22 @@ public class SecurityConfig {
 
         return (authentication, context) -> {
             Authentication current = authentication.get();
-            if(current == null || !current.isAuthenticated() || !(current.getPrincipal() instanceof CompanyPrincipal account)) {
+            if (current == null
+                    || !current.isAuthenticated()
+                    || !(current.getPrincipal() instanceof CompanyPrincipal account)) {
                 return new AuthorizationDecision(false);
             }
 
             String companyId = context.getVariables().get("companyId");
             boolean ownCompany = account.getCompanyId().toString().equals(companyId);
 
-            return new AuthorizationDecision(ownCompany && allowedRoles.contains(account.getRole()));
+            return new AuthorizationDecision(
+                    ownCompany && allowedRoles.contains(account.getRole()));
         };
     }
 
-    private void writeError(HttpServletResponse response, int status, String message) throws  IOException {
+    private void writeError(HttpServletResponse response, int status, String message)
+            throws IOException {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());

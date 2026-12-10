@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class AccountController {
 
     @GetMapping("/api/auth/me")
-
-    public AccountResponse getAccount(@AuthenticationPrincipal CompanyUserDetailsService.CompanyPrincipal user) {
+    public AccountResponse getAccount(
+            @AuthenticationPrincipal CompanyUserDetailsService.CompanyPrincipal user) {
         return new AccountResponse(user.getUsername(), user.getCompanyId(), user.getRole());
     }
 

@@ -38,13 +38,17 @@ public class BuildService {
     @Transactional(readOnly = true)
     public ComputerBuild getBuild(Long companyId, BuildSelection selection) {
         Processor processor = processorService.getProcessor(companyId, selection.processorId());
-        Motherboard motherboard = motherboardService.getMotherboard(companyId, selection.motherboardId());
+        Motherboard motherboard =
+                motherboardService.getMotherboard(companyId, selection.motherboardId());
         Memory memory = memoryService.getMemory(companyId, selection.memoryId());
-        GraphicsCard graphicsCard = graphicsCardService.getGraphicsCard(companyId, selection.graphicsCardId());
+        GraphicsCard graphicsCard =
+                graphicsCardService.getGraphicsCard(companyId, selection.graphicsCardId());
         Storage storage = storageService.getStorage(companyId, selection.storageId());
-        PowerSupply powerSupply = powerSupplyService.getPowerSupply(companyId, selection.powerSupplyId());
+        PowerSupply powerSupply =
+                powerSupplyService.getPowerSupply(companyId, selection.powerSupplyId());
         Cooler cooler = coolerService.getCooler(companyId, selection.coolerId());
-        ComputerCase computerCase = computerCaseService.getComputerCase(companyId, selection.caseId());
+        ComputerCase computerCase =
+                computerCaseService.getComputerCase(companyId, selection.caseId());
 
         return new ComputerBuild(
                 processor,

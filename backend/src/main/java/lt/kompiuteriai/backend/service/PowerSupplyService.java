@@ -81,7 +81,11 @@ public class PowerSupplyService {
         GraphicsCard graphicsCard =
                 graphicsCardRepository
                         .findByIdAndCompany_Id(graphicsCardId, companyId)
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vaizdo plokštė šios įmonės kataloge nerasta\""));
+                        .orElseThrow(
+                                () ->
+                                        new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Vaizdo plokštė šios įmonės kataloge nerasta\""));
 
         int powerReservePercent = findCompany(companyId).getPowerReservePercent();
         return powerSupplyRepository.findByCompany_Id(companyId).stream()

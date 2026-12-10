@@ -15,7 +15,8 @@ import org.springframework.data.repository.query.Param;
 public interface AssemblyOrderRepository extends JpaRepository<AssemblyOrder, Long> {
 
     @EntityGraph(attributePaths = "parts")
-    @Query("""
+    @Query(
+            """
             select item from AssemblyOrder item
             where item.company.id = :companyId
               and item.completedAt is null
@@ -27,7 +28,8 @@ public interface AssemblyOrderRepository extends JpaRepository<AssemblyOrder, Lo
             @Param("rejectedStatus") AssemblyOrderStatus rejectedStatus);
 
     @EntityGraph(attributePaths = "parts")
-    @Query("""
+    @Query(
+            """
             select item from AssemblyOrder item
             where item.company.id = :companyId
               and (item.status = :rejectedStatus or item.completedAt is not null)
@@ -38,7 +40,8 @@ public interface AssemblyOrderRepository extends JpaRepository<AssemblyOrder, Lo
             @Param("rejectedStatus") AssemblyOrderStatus rejectedStatus);
 
     @EntityGraph(attributePaths = "parts")
-    @Query("""
+    @Query(
+            """
             select item from AssemblyOrder item
             where item.company.id = :companyId
               and item.completedAt is not null

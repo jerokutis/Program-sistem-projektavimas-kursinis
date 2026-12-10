@@ -142,7 +142,10 @@ public class ProcessorService {
                             .filter(
                                     processor ->
                                             compatibilityService.isCompatible(
-                                                    processor, graphicsCard, powerSupply, powerReservePercent))
+                                                    processor,
+                                                    graphicsCard,
+                                                    powerSupply,
+                                                    powerReservePercent))
                             .toList();
         }
 

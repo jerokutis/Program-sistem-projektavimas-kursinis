@@ -68,7 +68,10 @@ public class BuildEvaluationService {
         }
 
         if (!compatibilityService.isCompatible(
-                build.processor(), build.graphicsCard(), build.powerSupply(), powerReservePercent)) {
+                build.processor(),
+                build.graphicsCard(),
+                build.powerSupply(),
+                powerReservePercent)) {
             issues.add(
                     "Maitinimo bloko galios nepakanka pagal skaičiavimo taisyklę arba trūksta galios duomenų.");
         }

@@ -35,10 +35,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest({
-        AccountController.class,
-        CompanySettingsController.class,
-        GraphicsCardController.class,
-        SupplierGraphicsCardController.class
+    AccountController.class,
+    CompanySettingsController.class,
+    GraphicsCardController.class,
+    SupplierGraphicsCardController.class
 })
 @Import({SecurityConfig.class, CompanyUserDetailsService.class})
 class CompanyApiSecurityTest {

@@ -115,9 +115,9 @@ class AssemblyOrderIntegrationTest {
 
         mockMvc.perform(
                         put(
-                                "/api/companies/{companyId}/management/orders/{orderId}/status",
-                                other.getId(),
-                                order.getId())
+                                        "/api/companies/{companyId}/management/orders/{orderId}/status",
+                                        other.getId(),
+                                        order.getId())
                                 .with(httpBasic("order-other-admin", PASSWORD))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(APPROVE))
@@ -164,9 +164,9 @@ class AssemblyOrderIntegrationTest {
 
         mockMvc.perform(
                         put(
-                                "/api/companies/{companyId}/management/orders/{orderId}/status",
-                                owner.getId(),
-                                order.getId())
+                                        "/api/companies/{companyId}/management/orders/{orderId}/status",
+                                        owner.getId(),
+                                        order.getId())
                                 .with(httpBasic("order-reject-admin", PASSWORD))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(REJECT))

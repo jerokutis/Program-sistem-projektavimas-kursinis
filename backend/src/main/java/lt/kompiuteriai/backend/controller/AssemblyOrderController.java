@@ -77,6 +77,7 @@ public class AssemblyOrderController {
             @PathVariable("companyId") Long companyId, @PathVariable("reference") UUID reference) {
         return toReceipt(orderService.getOrderStatus(companyId, reference));
     }
+
     @GetMapping("/management/orders")
     public List<OrderDetails> getOrders(
             @PathVariable("companyId") Long companyId,

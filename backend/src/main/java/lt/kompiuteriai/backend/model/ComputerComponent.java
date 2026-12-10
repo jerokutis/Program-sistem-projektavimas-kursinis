@@ -15,7 +15,7 @@ public abstract class ComputerComponent {
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
-    
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;

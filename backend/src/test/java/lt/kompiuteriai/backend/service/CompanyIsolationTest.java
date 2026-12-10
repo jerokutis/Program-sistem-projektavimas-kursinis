@@ -31,7 +31,11 @@ public class CompanyIsolationTest {
 
         GraphicsCard savedCard =
                 graphicsCardService.createGraphicsCard(
-                        secondCompany.getId(), "Antros įmonės plokštė", new BigDecimal("219.99"), 280, 170);
+                        secondCompany.getId(),
+                        "Antros įmonės plokštė",
+                        new BigDecimal("219.99"),
+                        280,
+                        170);
 
         assertTrue(savedCard.isPublished());
         assertEquals(

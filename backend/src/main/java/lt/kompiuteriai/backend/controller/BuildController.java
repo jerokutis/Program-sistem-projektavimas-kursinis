@@ -19,7 +19,9 @@ public class BuildController {
     private final CompanyService companyService;
 
     public BuildController(
-            BuildService buildService, BuildEvaluationService buildEvaluationService, CompanyService companyService) {
+            BuildService buildService,
+            BuildEvaluationService buildEvaluationService,
+            CompanyService companyService) {
         this.buildService = buildService;
         this.buildEvaluationService = buildEvaluationService;
         this.companyService = companyService;
@@ -34,8 +36,7 @@ public class BuildController {
 
     @PostMapping("/evaluate")
     public BuildEvaluationResponse evaluateBuild(
-            @PathVariable("companyId") Long companyId,
-            @Valid @RequestBody BuildSelection request) {
+            @PathVariable("companyId") Long companyId, @Valid @RequestBody BuildSelection request) {
         ComputerBuild build = buildService.getBuild(companyId, request);
 
         BigDecimal totalPrice = buildEvaluationService.calculateTotalPrice(build);
@@ -43,7 +44,8 @@ public class BuildController {
         BigDecimal budgetExcess =
                 buildEvaluationService.calculateBudgetExcess(totalPrice, request.budget());
         int powerReservePercent = companyService.getPowerReservePercent(companyId);
-        List<String> compatibilityIssues = buildEvaluationService.findCompatibilityIssues(build, powerReservePercent);
+        List<String> compatibilityIssues =
+                buildEvaluationService.findCompatibilityIssues(build, powerReservePercent);
 
         return new BuildEvaluationResponse(
                 totalPrice, request.budget(), withinBudget, budgetExcess, compatibilityIssues);

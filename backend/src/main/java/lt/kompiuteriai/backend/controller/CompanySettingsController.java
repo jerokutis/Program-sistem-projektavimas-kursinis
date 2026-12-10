@@ -5,10 +5,9 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import lt.kompiuteriai.backend.service.CompanyService;
 import org.springframework.web.bind.annotation.*;
-
-import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/companies/{companyId}/management/settings")
@@ -20,7 +19,9 @@ public class CompanySettingsController {
         this.companyService = companyService;
     }
 
-    public record PowerReserveRequest(@NotNull @Min(0) @Max(100) @Digits(integer = 3, fraction = 0) BigDecimal powerReservePercent) {}
+    public record PowerReserveRequest(
+            @NotNull @Min(0) @Max(100) @Digits(integer = 3, fraction = 0)
+                    BigDecimal powerReservePercent) {}
 
     public record PowerReserveResponse(int powerReservePercent) {}
 
@@ -28,6 +29,7 @@ public class CompanySettingsController {
     public PowerReserveResponse getSettings(@PathVariable("companyId") Long companyId) {
         return new PowerReserveResponse(companyService.getPowerReservePercent(companyId));
     }
+
     @PutMapping
     public PowerReserveResponse updateSettings(
             @PathVariable("companyId") Long companyId,

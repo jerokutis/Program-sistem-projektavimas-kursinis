@@ -40,6 +40,9 @@ public class CompanyService {
     }
 
     private Company findCompany(Long companyId) {
-        return companyRepository.findById(companyId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Įmonė nerasta"));
+        return companyRepository
+                .findById(companyId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Įmonė nerasta"));
     }
 }

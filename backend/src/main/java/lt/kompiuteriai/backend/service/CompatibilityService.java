@@ -63,7 +63,10 @@ public class CompatibilityService {
     }
 
     public boolean isCompatible(
-            Processor processor, GraphicsCard graphicsCard, PowerSupply powerSupply, int powerReservePercent) {
+            Processor processor,
+            GraphicsCard graphicsCard,
+            PowerSupply powerSupply,
+            int powerReservePercent) {
         Integer processorPower = processor.getPowerConsumptionW();
         Integer graphicsCardPower = graphicsCard.getPowerConsumptionW();
 
@@ -75,9 +78,14 @@ public class CompatibilityService {
             return false;
         }
 
-        BigDecimal reserveMultiplier = BigDecimal.ONE.add(BigDecimal.valueOf(powerReservePercent, 2));
+        BigDecimal reserveMultiplier =
+                BigDecimal.ONE.add(BigDecimal.valueOf(powerReservePercent, 2));
 
-        BigDecimal requiredPower = BigDecimal.valueOf(processorPower).add(BigDecimal.valueOf(graphicsCardPower)).add(OTHER_COMPONENTS_POWER_W).multiply(reserveMultiplier);
+        BigDecimal requiredPower =
+                BigDecimal.valueOf(processorPower)
+                        .add(BigDecimal.valueOf(graphicsCardPower))
+                        .add(OTHER_COMPONENTS_POWER_W)
+                        .multiply(reserveMultiplier);
 
         return BigDecimal.valueOf(powerSupply.getWattage()).compareTo(requiredPower) >= 0;
     }

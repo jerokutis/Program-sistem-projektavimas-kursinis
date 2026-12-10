@@ -52,7 +52,9 @@ public class BuildEvaluationServiceTest {
         assertEquals(
                 0,
                 new BigDecimal("100.00")
-                        .compareTo(service.calculateBudgetExcess(totalPrice, new BigDecimal("800.00"))));
+                        .compareTo(
+                                service.calculateBudgetExcess(
+                                        totalPrice, new BigDecimal("800.00"))));
     }
 
     @Test

@@ -96,7 +96,8 @@ public class GraphicsCardService {
             List<GraphicsCard> compatibleCards = new ArrayList<>();
 
             for (GraphicsCard card : cards) {
-                if (compatibilityService.isCompatible(processor, card, powerSupply, powerReservePercent)) {
+                if (compatibilityService.isCompatible(
+                        processor, card, powerSupply, powerReservePercent)) {
                     compatibleCards.add(card);
                 }
             }

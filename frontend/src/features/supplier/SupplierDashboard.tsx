@@ -31,11 +31,11 @@ type SupplierDashboardProps = {
 }
 
 export default function SupplierDashboard({
-                                            companyId,
-                                            login,
-                                            section,
-                                            onLogin,
-                                          }: SupplierDashboardProps) {
+  companyId,
+  login,
+  section,
+  onLogin,
+}: SupplierDashboardProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const loginRequest = useRef<AbortController | null>(null)
@@ -51,7 +51,7 @@ export default function SupplierDashboard({
     const password = String(fields.get('password') ?? '')
     const bytes = new TextEncoder().encode(`${username}:${password}`)
     const encoded = btoa(
-        Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''),
+      Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''),
     )
     const authorization = `Basic ${encoded}`
 
@@ -82,9 +82,9 @@ export default function SupplierDashboard({
       if (controller.signal.aborted) return
 
       setError(
-          cause instanceof Error && !(cause instanceof TypeError)
-              ? cause.message
-              : 'Nepavyko susisiekti su serveriu.',
+        cause instanceof Error && !(cause instanceof TypeError)
+          ? cause.message
+          : 'Nepavyko susisiekti su serveriu.',
       )
     } finally {
       loginRequest.current = null
@@ -94,60 +94,60 @@ export default function SupplierDashboard({
 
   if (!login) {
     return (
-        <main className="supplier-dashboard">
-          <h1>Tiekėjo valdymas</h1>
-          <form className="supplier-form" onSubmit={openDashboard}>
-            <label htmlFor="supplier-username">Naudotojo vardas</label>
-            <input
-                id="supplier-username"
-                name="username"
-                autoComplete="username"
-                required
-            />
+      <main className="supplier-dashboard">
+        <h1>Tiekėjo valdymas</h1>
+        <form className="supplier-form" onSubmit={openDashboard}>
+          <label htmlFor="supplier-username">Naudotojo vardas</label>
+          <input
+            id="supplier-username"
+            name="username"
+            autoComplete="username"
+            required
+          />
 
-            <label htmlFor="supplier-password">Slaptažodis</label>
-            <input
-                id="supplier-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-            />
+          <label htmlFor="supplier-password">Slaptažodis</label>
+          <input
+            id="supplier-password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
 
-            {error && <p role="alert">{error}</p>}
-            <button type="submit" disabled={busy}>
-              Prisijungti
-            </button>
-          </form>
-        </main>
+          {error && <p role="alert">{error}</p>}
+          <button type="submit" disabled={busy}>
+            Prisijungti
+          </button>
+        </form>
+      </main>
     )
   }
 
   const canManage = login.account.role === 'ADMIN'
 
   return (
-      <main className="supplier-dashboard">
-        <h1>{sectionName[section]}</h1>
-        {section === 'orders' && (
-            <SupplierOrders
-                companyId={companyId}
-                authorization={login.authorization}
-                canManage={canManage}
-            />
-        )}
-        {section === 'products' && (
-            <SupplierProducts
-                companyId={companyId}
-                authorization={login.authorization}
-                canManage={canManage}
-            />
-        )}
-        {section === 'settings' && canManage && (
-            <PowerReserveSettings
-                companyId={companyId}
-                authorization={login.authorization}
-            />
-        )}
-      </main>
+    <main className="supplier-dashboard">
+      <h1>{sectionName[section]}</h1>
+      {section === 'orders' && (
+        <SupplierOrders
+          companyId={companyId}
+          authorization={login.authorization}
+          canManage={canManage}
+        />
+      )}
+      {section === 'products' && (
+        <SupplierProducts
+          companyId={companyId}
+          authorization={login.authorization}
+          canManage={canManage}
+        />
+      )}
+      {section === 'settings' && canManage && (
+        <PowerReserveSettings
+          companyId={companyId}
+          authorization={login.authorization}
+        />
+      )}
+    </main>
   )
 }

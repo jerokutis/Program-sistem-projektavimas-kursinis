@@ -13,13 +13,13 @@ type SubmitAssemblyOrderProps = {
 }
 
 export default function SubmitAssemblyOrder({
-                                              companyId,
-                                              parts,
-                                              budget,
-                                              totalCents,
-                                              onCancel,
-                                              onSubmitted,
-                                            }: SubmitAssemblyOrderProps) {
+  companyId,
+  parts,
+  budget,
+  totalCents,
+  onCancel,
+  onSubmitted,
+}: SubmitAssemblyOrderProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -58,8 +58,8 @@ export default function SubmitAssemblyOrder({
 
       if (!response.ok) {
         const failure: { message?: string } | null = await response
-            .json()
-            .catch(() => null)
+          .json()
+          .catch(() => null)
         throw new Error(failure?.message || 'Nepavyko pateikti užsakymo.')
       }
 
@@ -68,9 +68,9 @@ export default function SubmitAssemblyOrder({
       onSubmitted(submitted)
     } catch (cause) {
       setError(
-          cause instanceof Error && !(cause instanceof TypeError)
-              ? cause.message
-              : 'Nepavyko susisiekti su serveriu.',
+        cause instanceof Error && !(cause instanceof TypeError)
+          ? cause.message
+          : 'Nepavyko susisiekti su serveriu.',
       )
     } finally {
       setBusy(false)
@@ -78,58 +78,58 @@ export default function SubmitAssemblyOrder({
   }
 
   return (
-      <dialog
-          ref={dialog}
-          className="assembly-order-dialog"
-          aria-labelledby="order-dialog-title"
-          onCancel={(event) => {
-            event.preventDefault()
-            cancel()
-          }}
-      >
-        <h2 id="order-dialog-title">Užsakyti komplektaciją</h2>
-        <p className="live-total">
-          Dalių kaina <strong>{euro.format(totalCents / 100)}</strong>
-        </p>
+    <dialog
+      ref={dialog}
+      className="assembly-order-dialog"
+      aria-labelledby="order-dialog-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        cancel()
+      }}
+    >
+      <h2 id="order-dialog-title">Užsakyti komplektaciją</h2>
+      <p className="live-total">
+        Dalių kaina <strong>{euro.format(totalCents / 100)}</strong>
+      </p>
 
-        <form className="assembly-order-form" onSubmit={submitOrder}>
-          <label htmlFor="order-customer-name">Vardas</label>
-          <input
-              id="order-customer-name"
-              name="customerName"
-              autoComplete="name"
-              maxLength={100}
-              required
-              disabled={busy}
-          />
+      <form className="assembly-order-form" onSubmit={submitOrder}>
+        <label htmlFor="order-customer-name">Vardas</label>
+        <input
+          id="order-customer-name"
+          name="customerName"
+          autoComplete="name"
+          maxLength={100}
+          required
+          disabled={busy}
+        />
 
-          <label htmlFor="order-customer-email">El. paštas</label>
-          <input
-              id="order-customer-email"
-              name="customerEmail"
-              type="email"
-              autoComplete="email"
-              maxLength={254}
-              required
-              disabled={busy}
-          />
+        <label htmlFor="order-customer-email">El. paštas</label>
+        <input
+          id="order-customer-email"
+          name="customerEmail"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          required
+          disabled={busy}
+        />
 
-          {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{error}</p>}
 
-          <div className="order-actions">
-            <button
-                type="button"
-                className="order-cancel"
-                disabled={busy}
-                onClick={cancel}
-            >
-              Atšaukti
-            </button>
-            <button type="submit" className="order-primary" disabled={busy}>
-              {busy ? 'Pateikiama…' : 'Pateikti užsakymą'}
-            </button>
-          </div>
-        </form>
-      </dialog>
+        <div className="order-actions">
+          <button
+            type="button"
+            className="order-cancel"
+            disabled={busy}
+            onClick={cancel}
+          >
+            Atšaukti
+          </button>
+          <button type="submit" className="order-primary" disabled={busy}>
+            {busy ? 'Pateikiama…' : 'Pateikti užsakymą'}
+          </button>
+        </div>
+      </form>
+    </dialog>
   )
 }
