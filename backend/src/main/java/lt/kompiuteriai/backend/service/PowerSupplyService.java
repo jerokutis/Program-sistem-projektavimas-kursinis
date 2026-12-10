@@ -76,18 +76,19 @@ public class PowerSupplyService {
                                 () ->
                                         new ResponseStatusException(
                                                 HttpStatus.NOT_FOUND,
-                                                "Vaizdo plokštė šios įmonės kataloge nerasta"));
+                                                "Procesorius šiame kataloge nerastas"));
 
         GraphicsCard graphicsCard =
                 graphicsCardRepository
                         .findByIdAndCompany_Id(graphicsCardId, companyId)
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, ""));
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vaizdo plokštė šios įmonės kataloge nerasta\""));
 
+        int powerReservePercent = findCompany(companyId).getPowerReservePercent();
         return powerSupplyRepository.findByCompany_Id(companyId).stream()
                 .filter(
                         powerSupply ->
                                 compatibilityService.isCompatible(
-                                        processor, graphicsCard, powerSupply))
+                                        processor, graphicsCard, powerSupply, powerReservePercent))
                 .toList();
     }
 

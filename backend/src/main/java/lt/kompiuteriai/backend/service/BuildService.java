@@ -36,24 +36,15 @@ public class BuildService {
     }
 
     @Transactional(readOnly = true)
-    public ComputerBuild getBuild(
-            Long companyId,
-            Long processorId,
-            Long motherboardId,
-            Long memoryId,
-            Long graphicsCardId,
-            Long storageId,
-            Long powerSupplyId,
-            Long coolerId,
-            Long caseId) {
-        Processor processor = processorService.getProcessor(companyId, processorId);
-        Motherboard motherboard = motherboardService.getMotherboard(companyId, motherboardId);
-        Memory memory = memoryService.getMemory(companyId, memoryId);
-        GraphicsCard graphicsCard = graphicsCardService.getGraphicsCard(companyId, graphicsCardId);
-        Storage storage = storageService.getStorage(companyId, storageId);
-        PowerSupply powerSupply = powerSupplyService.getPowerSupply(companyId, powerSupplyId);
-        Cooler cooler = coolerService.getCooler(companyId, coolerId);
-        ComputerCase computerCase = computerCaseService.getComputerCase(companyId, caseId);
+    public ComputerBuild getBuild(Long companyId, BuildSelection selection) {
+        Processor processor = processorService.getProcessor(companyId, selection.processorId());
+        Motherboard motherboard = motherboardService.getMotherboard(companyId, selection.motherboardId());
+        Memory memory = memoryService.getMemory(companyId, selection.memoryId());
+        GraphicsCard graphicsCard = graphicsCardService.getGraphicsCard(companyId, selection.graphicsCardId());
+        Storage storage = storageService.getStorage(companyId, selection.storageId());
+        PowerSupply powerSupply = powerSupplyService.getPowerSupply(companyId, selection.powerSupplyId());
+        Cooler cooler = coolerService.getCooler(companyId, selection.coolerId());
+        ComputerCase computerCase = computerCaseService.getComputerCase(companyId, selection.caseId());
 
         return new ComputerBuild(
                 processor,

@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 public class CompatibilityService {
 
     private static final BigDecimal OTHER_COMPONENTS_POWER_W = new BigDecimal("100");
-    private static final BigDecimal POWER_RESERVE_MULTIPLIER = new BigDecimal("1.25");
 
     public boolean isCompatible(GraphicsCard graphicsCard, ComputerCase computerCase) {
         return graphicsCard.getLengthMm() <= computerCase.getMaxGpuLengthMm();
@@ -59,6 +58,12 @@ public class CompatibilityService {
 
     public boolean isCompatible(
             Processor processor, GraphicsCard graphicsCard, PowerSupply powerSupply) {
+        return isCompatible(
+                processor, graphicsCard, powerSupply, Company.DEFAULT_POWER_RESERVE_PERCENT);
+    }
+
+    public boolean isCompatible(
+            Processor processor, GraphicsCard graphicsCard, PowerSupply powerSupply, int powerReservePercent) {
         Integer processorPower = processor.getPowerConsumptionW();
         Integer graphicsCardPower = graphicsCard.getPowerConsumptionW();
 
@@ -70,11 +75,9 @@ public class CompatibilityService {
             return false;
         }
 
-        BigDecimal requiredPower =
-                BigDecimal.valueOf(processorPower)
-                        .add(BigDecimal.valueOf(graphicsCardPower))
-                        .add(OTHER_COMPONENTS_POWER_W)
-                        .multiply(POWER_RESERVE_MULTIPLIER);
+        BigDecimal reserveMultiplier = BigDecimal.ONE.add(BigDecimal.valueOf(powerReservePercent, 2));
+
+        BigDecimal requiredPower = BigDecimal.valueOf(processorPower).add(BigDecimal.valueOf(graphicsCardPower)).add(OTHER_COMPONENTS_POWER_W).multiply(reserveMultiplier);
 
         return BigDecimal.valueOf(powerSupply.getWattage()).compareTo(requiredPower) >= 0;
     }

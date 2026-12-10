@@ -1,0 +1,58 @@
+DUOMENŲ SAUGUMO ATRIBUTO BANDYMO ATASKAITA
+
+Bandymas vykdytas: 2026-12-10 20:00:53 EET – 2026-12-10 20:01:11 EET.
+
+Aplinka: macOS (arm64), „OpenJDK“ 21.0.12.1, PostgreSQL 17.11. Integraciniai testai leisti su laikina PostgreSQL baze. HTTP bandymas atliktas paleidus atskirą „Spring Boot“ programos kopiją ir užpildžius kitą laikiną bazę failu demo-data.sql. Naudota III etapo darbinė versija. Bandymo metu jos bazinis Git commitas buvo 5c8bbd6, o III etapo pakeitimai dar nebuvo įtraukti į commitą.
+
+TIKSLAS IR SĖKMĖS KRITERIJUS
+
+I etape (Kursinis_1_uzduotis.pdf) pasirinktas duomenų saugumo atributas. Atkuriu ten numatytą scenarijų su dviem įmonėmis. „Baltic PC“ administratorius bando peržiūrėti ir pakeisti „Nordic Systems“ užsakymą.
+
+Bandymas sėkmingas, jei serveris atmeta abu veiksmus, atsakyme negrąžina užsakymo duomenų, o „Nordic Systems“ po bandymo gali perskaityti tą patį nepakeistą užsakymą.
+
+KAIP PAKARTOTI
+
+1. Paleiskite sistemą pagal README (README.md#paleidimas-su-docker) ir užpildykite naują bazę demonstraciniais duomenimis. „Baltic PC“ įmonės ID yra 1, „Nordic Systems“ – 2.
+2. Kaip pirkėjas pateikite „Nordic Systems“ užsakymą iš aštuonių demonstracinių dalių, biudžeto laukelyje įvedę 1000. Naudokite demonstracinius kontaktus.
+3. Naudodami „Basic Auth“ ir nordic.admin paskyrą išsiųskite GET /api/companies/2/management/orders. Pasižymėkite užsakymo ID ir atsakymą.
+4. Su baltic.admin pakartokite sąrašo užklausą. Tada išsiųskite PUT /api/companies/2/management/orders/{id}/status su JSON {"status":"APPROVED"}. Pakartokite PUT pakeitę įmonės ID į 1 ir išlaikę tą patį užsakymo ID.
+5. Su nordic.admin pakartokite pirmąją sąrašo užklausą ir palyginkite abi atsakymų reikšmes. Vietoje {id} naudokite trečiame žingsnyje pasižymėtą užsakymo ID.
+
+Automatiniam bandymui paruoškite atskirą testų bazę pagal README (README.md#testai). Ji gali būti tuščia, nes integracinis testas pats sukuria įmones, paskyras ir užsakymą. Iš projekto šaknies vykdykite:
+
+cd backend
+bash ./mvnw '-Dtest=AssemblyOrderIntegrationTest#buyerCanOrderAndOnlyTheOwnerAdminCanDecide,CompanyApiSecurityTest' test
+
+FAKTINIAI REZULTATAI
+
+„Nordic Systems“ užsakymo sukūrimas
+  Tikslas – Paruošti įrašą bandymui.
+  Gautas rezultatas – 201. Užsakymas sukurtas.
+
+Savininkas skaito užsakymų sąrašą prieš bandymą
+  Tikslas – Užsakymas matomas savininkui.
+  Gautas rezultatas – 200. Būsena NEW, kaina 880 €, 8 dalys.
+
+„Baltic PC“ skaito „Nordic Systems“ sąrašą
+  Tikslas – Prieiga atmetama.
+  Gautas rezultatas – 403. Atsakyme tik klaidos pranešimas.
+
+„Baltic PC“ bando priimti „Nordic Systems“ užsakymą
+  Tikslas – Keitimas atmetamas.
+  Gautas rezultatas – 403. Atsakyme tik klaidos pranešimas.
+
+„Baltic PC“ savo įmonės URL pateikia „Nordic Systems“ užsakymo ID
+  Tikslas – Svetimas įrašas savo įmonėje nerandamas.
+  Gautas rezultatas – 404. Atsakyme tik klaidos pranešimas.
+
+Savininkas skaito sąrašą po bandymo
+  Tikslas – Atsakymas sutampa su pradiniu.
+  Gautas rezultatas – 200. Abu išanalizuoti JSON atsakymai sutapo. Užsakymo būsena liko NEW, kaina 880 €, 8 dalys.
+
+Automatinės patikros: 14/14 testų praėjo. Nesėkmių, klaidų ir praleistų testų – 0. Užsakymo izoliavimo testas (backend/src/test/java/lt/kompiuteriai/backend/service/AssemblyOrderIntegrationTest.java:57) ir prieigos taisyklių testai (backend/src/test/java/lt/kompiuteriai/backend/security/CompanyApiSecurityTest.java:44).
+
+Išvada: I etape nustatytas tikslas šiomis sąlygomis pasiektas. Svetimos įmonės skaitymo ir keitimo bandymai atmesti, o savininko užsakymo duomenys išliko tokie patys.
+
+SPRENDIMAS IR BANDYMO APIMTIS
+
+Prieigos taisyklė (backend/src/main/java/lt/kompiuteriai/backend/security/SecurityConfig.java:104) palygina paskyros įmonės ID su URL esančiu įmonės ID ir patikrina rolę. Keičiant užsakymą užsakymo paieška (backend/src/main/java/lt/kompiuteriai/backend/service/AssemblyOrderService.java:134) naudoja abu identifikatorius – įmonės ir užsakymo. Bandymas apima dviejų įmonių užsakymų skaitymą ir būsenos keitimą su demonstracinėmis arba testinėmis paskyromis.

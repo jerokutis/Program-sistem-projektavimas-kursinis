@@ -24,35 +24,35 @@ public class BuildEvaluationServiceTest {
 
     @Test
     void shouldFitWhenTotalIsBelowBudget() {
-        ComputerBuild build = createBuild();
+        BigDecimal totalPrice = service.calculateTotalPrice(createBuild());
 
-        assertTrue(service.isWithinBudget(build, new BigDecimal("1000.00")));
+        assertTrue(service.isWithinBudget(totalPrice, new BigDecimal("1000.00")));
         assertEquals(
                 0,
                 BigDecimal.ZERO.compareTo(
-                        service.calculateBudgetExcess(build, new BigDecimal("1000.00"))));
+                        service.calculateBudgetExcess(totalPrice, new BigDecimal("1000.00"))));
     }
 
     @Test
     void shouldFitWhenTotalEqualsBudget() {
-        ComputerBuild build = createBuild();
+        BigDecimal totalPrice = service.calculateTotalPrice(createBuild());
 
-        assertTrue(service.isWithinBudget(build, new BigDecimal("900.00")));
+        assertTrue(service.isWithinBudget(totalPrice, new BigDecimal("900.00")));
         assertEquals(
                 0,
                 BigDecimal.ZERO.compareTo(
-                        service.calculateBudgetExcess(build, new BigDecimal("900.00"))));
+                        service.calculateBudgetExcess(totalPrice, new BigDecimal("900.00"))));
     }
 
     @Test
     void shouldCalculateExcessWhenTotalExceedsBudget() {
-        ComputerBuild build = createBuild();
+        BigDecimal totalPrice = service.calculateTotalPrice(createBuild());
 
-        assertFalse(service.isWithinBudget(build, new BigDecimal("800.00")));
+        assertFalse(service.isWithinBudget(totalPrice, new BigDecimal("800.00")));
         assertEquals(
                 0,
                 new BigDecimal("100.00")
-                        .compareTo(service.calculateBudgetExcess(build, new BigDecimal("800.00"))));
+                        .compareTo(service.calculateBudgetExcess(totalPrice, new BigDecimal("800.00"))));
     }
 
     @Test
@@ -135,6 +135,19 @@ public class BuildEvaluationServiceTest {
         assertTrue(
                 issues.contains(
                         "SSD prijungimo tipas nepalaikomas pagrindinės plokštės arba trūksta palaikymo duomenų."));
+    }
+
+    @Test
+    void shouldApplyConfiguredPowerReserveToBuild() {
+        ComputerBuild build = createBuild();
+        build.graphicsCard().setPowerConsumptionW(170);
+        build.powerSupply().setWattage(500);
+
+        assertTrue(service.findCompatibilityIssues(build, 25).isEmpty());
+        assertEquals(
+                List.of(
+                        "Maitinimo bloko galios nepakanka pagal skaičiavimo taisyklę arba trūksta galios duomenų."),
+                service.findCompatibilityIssues(build, 40));
     }
 
     private ComputerBuild createBuild() {

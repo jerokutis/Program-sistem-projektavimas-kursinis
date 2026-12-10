@@ -118,6 +118,7 @@ public class ProcessorService {
         }
 
         if (graphicsCardId != null && powerSupplyId != null) {
+            int powerReservePercent = findCompany(companyId).getPowerReservePercent();
             GraphicsCard graphicsCard =
                     graphicsCardRepository
                             .findByIdAndCompany_Id(graphicsCardId, companyId)
@@ -141,7 +142,7 @@ public class ProcessorService {
                             .filter(
                                     processor ->
                                             compatibilityService.isCompatible(
-                                                    processor, graphicsCard, powerSupply))
+                                                    processor, graphicsCard, powerSupply, powerReservePercent))
                             .toList();
         }
 

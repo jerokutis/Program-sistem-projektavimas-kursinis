@@ -1,120 +1,78 @@
-# Kompiuterio komplektavimo sistema
+# Kompiuterių komplektavimo ir užsakymų valdymo sistema
 
-Pirkėjas pasirenka tiekėją, surenka kompiuterį iš aštuonių dalių ir mato, kaip pasirinkimai keičia kainą bei biudžeto likutį. Pasirinkus visas dalis ir įvedus biudžetą, serveris apskaičiuoja galutinę kainą ir patikrina suderinamumą. Tiekėjas savo valdymo skydelyje gali sukurti vaizdo plokštės juodraštį, jį paskelbti arba pašalinti.
+Pirkėjas pasirenka vieną tiekėją, susideda kompiuterį iš aštuonių dalių, tikrina suderinamumą ir biudžetą. Pasirinktą komplektaciją galima išsaugoti naršyklėje ir pateikti kaip surinkimo užsakymą. Tiekėjas tvarko savo katalogą, užsakymus, jų būsenas ir maitinimo galios rezervo nustatymą.
 
-## Ko reikia
+- [III etapo architektūros dokumentas ir saugumo bandymas](<docs/3 užduoties darbas.docx>)
 
-| Įrankis | Projekto arba patikros versija |
-| --- | --- |
-| JDK | 21 |
-| Maven | 3.10.0, atsisiunčiamas per projekto `mvnw` |
-| PostgreSQL ir `psql` | 17 |
-| Node.js ir npm | 24 ir 11 |
+## Paleidimas su Docker
 
-Backend naudoja Spring Boot 4.1.2, frontend – React, TypeScript ir Vite. Toliau pateiktos komandos skirtos macOS arba Linux terminalui. Jas vykdykite iš projekto šakninio aplanko, kuriame yra `backend` ir `frontend`. Reikės veikiančio PostgreSQL serverio ir naudotojo, galinčio kurti lenteles pasirinktoje bazėje.
-
-## Pradinis paruošimas
-
-1. Jei pradedate nuo tuščios aplinkos, sukurkite bazę. Pavyzdyje naudojamas vietinis PostgreSQL naudotojas, kurio vardas sutampa su terminalo naudotoju.
-
-   ```sh
-   createdb kompiuteriu_sistema
-   ```
-
-2. Terminale nustatykite prisijungimo duomenis. Jei naudojate kitą bazę arba PostgreSQL naudotoją, pakeiskite atitinkamas reikšmes. Jei prisijungimui reikia slaptažodžio, įrašykite jį į `DB_PASSWORD`.
-
-   ```sh
-   export DB_URL='jdbc:postgresql://localhost:5432/kompiuteriu_sistema'
-   export DB_USER="$(whoami)"
-   export DB_PASSWORD=''
-   export BALTIC_API_KEY="$(openssl rand -hex 32)"
-   export NORDIC_API_KEY="$(openssl rand -hex 32)"
-   ```
-
-   Tai dviejų įmonių valdymo raktai. „Baltic PC“ priskirtas ID 1, „Nordic Systems“ – ID 2. Esamoje aplinkoje naudokite jau nustatytus raktus. Naujame terminale aplinkos kintamuosius reikia nustatyti iš naujo. Tikras reikšmes laikykite vietinėje konfigūracijoje už Git ribų.
-
-3. Įdiekite frontend priklausomybes.
-
-   ```sh
-   npm --prefix frontend ci
-   ```
-
-## Paleidimas viena komanda
-
-Tame pačiame terminale iš projekto šaknies paleiskite:
+Paleiskite „Docker Desktop“ arba „Docker Engine“ su „Docker Compose“. Komandas vykdykite projekto šaknyje, šalia `compose.yaml`. Pirmą kartą reikia interneto baziniams atvaizdams ir priklausomybėms atsisiųsti.
 
 ```sh
-bash -c 'cd frontend || exit 1; node node_modules/vite/bin/vite.js --port 5173 --strictPort & ui=$!; trap "kill $ui 2>/dev/null || true" EXIT; cd ../backend && ./mvnw spring-boot:run'
+test -f .env || cp .env.example .env
 ```
 
-Palaukite, kol backend terminale pasirodys `Started BackendApplication`. Atidarykite [konfigūratorių](http://localhost:5173). Frontend persiunčia `/api` užklausas į backend, kuris veikia 8081 prievadu. Stabdykite su **Ctrl+C**.
+Savo `.env` nustatykite `POSTGRES_DB`, `POSTGRES_USER` ir `POSTGRES_PASSWORD`. Compose naudoja šiuos duomenis PostgreSQL ir perduoda `DB_URL`, `DB_USER` bei `DB_PASSWORD` Spring Boot konteineriui. Pavyzdinis failas yra [`.env.example`](.env.example). Po paruošimo paleiskite sistemą viena komanda.
 
-Pirmą kartą Hibernate sukuria lenteles. Patikrinti, kokius tiekėjus mato programa, galima atidarius [įmonių sąrašą](http://localhost:8081/api/companies). Jei naudojate jau užpildytą projekto bazę, pereikite prie demonstravimo.
+```sh
+docker compose up -d --build
+```
 
-## Pavyzdiniai duomenys naujai bazei
+Palaukite, kol `docker compose logs backend` parodys `Started BackendApplication`. Sąsaja atsidaro [http://127.0.0.1:5180](http://127.0.0.1:5180), o [įmonių API](http://127.0.0.1:5180/api/companies) pasiekiamas per tą patį Nginx. Pirmą kartą Hibernate paruošia lenteles.
 
-Šie veiksmai skirti vienkartiniam naujos demonstracinės bazės užpildymui. Palikite programą veikti. Antrame terminale naudokite tuos pačius DB prisijungimo duomenis ir **tas pačias API raktų reikšmes**, su kuriomis paleidote backend.
+Į tuščią demonstracinę bazę vieną kartą įkelkite [pavyzdžius](demo-data.sql).
 
-1. Įmones sukurkite po pirmo backend paleidimo, kol `companies` lentelė ir jos ID seka dar tuščios.
+```sh
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < demo-data.sql
+```
 
-   ```sh
-   PGPASSWORD="$DB_PASSWORD" psql "${DB_URL#jdbc:}" -U "$DB_USER" -v ON_ERROR_STOP=1 -c "INSERT INTO companies (name) VALUES ('Baltic PC'), ('Nordic Systems') RETURNING id, name;"
-   ```
+Sustabdymui naudokite `docker compose down`. Katalogai ir užsakymai saugomi PostgreSQL tome `postgres-data`.
 
-   Patikrinkite, ar „Baltic PC“ gavo ID 1, o „Nordic Systems“ – ID 2.
+### Demonstracinės paskyros
 
-2. Įkelkite vieną suderinamą „Baltic PC“ komplektą ir kitos įmonės vaizdo plokštę. Kainos ir techniniai duomenys čia naudojami demonstravimui.
+| Tiekėjas | Naudotojo vardas | Demonstracinis slaptažodis |
+| --- | --- | --- |
+| Baltic PC | `baltic.admin` | `BalticDemoAdm27` |
+| Baltic PC | `baltic.employee` | `BalticDemoEmp27` |
+| Nordic Systems | `nordic.admin` | `NordicDemoAdm27` |
 
-   ```sh
-   add_part() {
-     curl -fsS "http://localhost:8081/api/companies/$1/$3" \
-       -H "X-API-Key: $2" -H 'Content-Type: application/json' -d "$4"
-   }
-
-   add_part 1 "$BALTIC_API_KEY" motherboards '{"name":"MSI PRO B760M-A DDR4","price":150,"socket":"LGA1700","memoryType":"DDR4","supportedStorageTypes":["M2_2280_PCIE"]}'
-   add_part 1 "$BALTIC_API_KEY" processors '{"name":"Intel Core i5-12400F","price":160,"socket":"LGA1700","powerConsumptionW":100}'
-   add_part 1 "$BALTIC_API_KEY" memories '{"name":"Kingston FURY Beast","price":50,"memoryType":"DDR4","capacityGb":16}'
-   add_part 1 "$BALTIC_API_KEY" storages '{"name":"WD Blue SN580","price":70,"interfaceType":"M2_2280_PCIE","capacityGb":1000}'
-   add_part 1 "$BALTIC_API_KEY" cases '{"name":"Corsair 4000D Airflow","price":90,"maxGpuLengthMm":360,"maxCoolerHeightMm":170}'
-   add_part 1 "$BALTIC_API_KEY" coolers '{"name":"DeepCool AK400","price":35,"supportedSockets":["LGA1700"],"heightMm":155}'
-   add_part 1 "$BALTIC_API_KEY" power-supplies '{"name":"Corsair RM650","price":75,"wattage":650}'
-   add_part 1 "$BALTIC_API_KEY" graphics-cards '{"name":"GeForce RTX 3060","price":250,"lengthMm":240,"powerConsumptionW":170}'
-   add_part 2 "$NORDIC_API_KEY" graphics-cards '{"name":"Radeon RX 6600","price":200,"lengthMm":220,"powerConsumptionW":132}'
-   ```
-
-3. Abi vaizdo plokštės sukuriamos kaip juodraščiai. Sąsajoje pasirinkite „Baltic PC“, atverkite tiekėjo valdymą, įveskite šios įmonės raktą ir paskelbkite RTX 3060. „Nordic Systems“ juodraštį galite palikti izoliavimo demonstracijai.
+Tiekėją pasirinkite šoniniame meniu ir spauskite „Tiekėjo valdymas“. Pirkėjo komplektavimo langas prieinamas viešai.
 
 ## Demonstravimas
 
-1. Konfigūratoriuje pasirinkite „Baltic PC“ ir įveskite 1 000 € biudžetą. Pasirinkite visas aštuonias aukščiau sukurtas dalis. Jų suma yra **880 €**, lieka **120 €**, suderinamumo problemų sąrašas tuščias.
-2. Sumažinkite biudžetą iki **800 €**. Su tuo pačiu komplektu sąsaja parodo **80 €** viršijimą. Viena iš serverio taisyklių yra vaizdo plokštės ilgio palyginimas su korpuso riba. Lygūs matmenys leidžiami.
-3. Patikrinkite įmonių izoliavimą. Viešame kataloge pirkėjas gali rinktis abiejų įmonių paskelbtas dalis. Privačiam tiekėjo katalogui reikia tos įmonės rakto. Abi žemiau pateiktos užklausos skaito tą patį „Nordic Systems“ katalogą. Pirmoji turi grąžinti **403**, antroji – **200** ir šios įmonės juodraštį.
+1. Rinkitės „Baltic PC“. Įveskite 1000 € biudžetą ir pasirinkite visas aštuonias demonstracines dalis. Su pradiniu 25 % galios rezervu jų kaina yra 880 €, biudžeto likutis – 120 €, o 500 W blokas tinka.
+2. Išsaugokite komplektaciją. Lange „Išsaugotos komplektacijos“ spauskite „Užsakyti“, įveskite vardą ir demonstracinį el. paštą `pirkejas@example.test`. Sąsaja parodys užsakymo numerį.
+3. Prisijunkite kaip `baltic.admin`. Aktyvių užsakymų lange spauskite „Priimti“, tada „Pažymėti kaip surinktą“. Surinktus ir atmestus užsakymus rasite skiltyje „Istorija“. El. laiško siuntimas demonstruojamas sąsajos pranešimais.
+4. Lange „Nustatymai“ pakeiskite „Baltic PC“ rezervą iš 25 % į 40 %. Patikrinkite 500 W bloką pasirinkę tą patį procesorių ir vaizdo plokštę. „Baltic PC“ blokas iškrenta iš suderinamų, o „Nordic Systems“ jis lieka. Baigę bandymą nustatykite „Baltic PC“ rezervą atgal į 25 %.
+5. Įmonių ir rolių atskyrimą patikrinkite pagal [Word dokumento](<docs/3 užduoties darbas.docx>) skyrių „Pakartojamas bandymas“.
 
-   ```sh
-   curl -i -H "X-API-Key: $BALTIC_API_KEY" http://localhost:8081/api/companies/2/management/graphics-cards
-   curl -i -H "X-API-Key: $NORDIC_API_KEY" http://localhost:8081/api/companies/2/management/graphics-cards
-   ```
+## Testai
 
-## Testai ir kodo patikros
-
-Integraciniai testai jungiasi prie PostgreSQL. Vieną kartą sukurkite atskirą testų bazę su tuo pačiu DB naudotoju. Komanda daro prielaidą, kad PostgreSQL veikia lokaliai 5432 prievadu.
+Backend testams reikia JDK 21 ir atskiros PostgreSQL 17 bazės. Maven 3.10.0 paleidžia projekto `mvnw`. Jei testų bazę norite paleisti per „Docker“, naudokite atskirą konteinerį.
 
 ```sh
-PGPASSWORD="$DB_PASSWORD" createdb -h localhost -U "$DB_USER" kompiuteriu_sistema_test
+docker run --rm -d --name kompiuteriu-test-db \
+  -e POSTGRES_DB=kompiuteriai_test \
+  -e POSTGRES_USER=kompiuteriai \
+  -e POSTGRES_PASSWORD=kompiuteriai-test \
+  -p 127.0.0.1:15432:5432 postgres:17
+docker exec kompiuteriu-test-db pg_isready -h 127.0.0.1 -U kompiuteriai -d kompiuteriai_test
 ```
 
-Iš projekto šaknies paleiskite:
+Kai bazė priima užklausas, nustatykite testų prisijungimo duomenis ir paleiskite visus testus.
 
 ```sh
-(cd backend && DB_URL=jdbc:postgresql://localhost:5432/kompiuteriu_sistema_test ./mvnw test)
-(cd backend && ./mvnw spotless:check)
-npm --prefix frontend run lint
-npm --prefix frontend run build
+export DB_URL='jdbc:postgresql://127.0.0.1:15432/kompiuteriai_test'
+export DB_USER='kompiuteriai'
+export DB_PASSWORD='kompiuteriai-test'
+(cd backend && bash ./mvnw test)
+docker stop kompiuteriu-test-db
 ```
 
-`BuildEvaluationServiceTest` tikrina kainą ir biudžeto rezultatą, `CompatibilityServiceTest` – komponentų suderinamumo taisykles. `CompanyIsolationTest` tikrina duomenų atskyrimą ir juodraščio matomumą, o `CompanyApiSecurityTest` – prieigą per HTTP.
+Saugumo bandymo klasei paleisti vietoje `bash ./mvnw test` naudokite `bash ./mvnw -Dtest=AssemblyOrderIntegrationTest test`, kol testų bazė veikia. `CompatibilityServiceTest` ir `BuildEvaluationServiceTest` tikrina komplektavimo taisykles ir biudžetą. `CompanyIsolationTest` ir `CompanyApiSecurityTest` tikrina katalogo izoliavimą ir prieigą, o `AssemblyOrderIntegrationTest` – užsakymo pateikimą, įmonės reikalavimus, teises ir užbaigimą.
 
 ## Kodo struktūra
 
-- **backend** – `controller` priima HTTP užklausas, `service` vykdo verslo taisykles, `repository` skaito ir saugo duomenis, `model` aprašo įmones ir komponentus. `security` susieja API raktą su įmone ir tikrina prieigą.
-- **frontend** – `src/features/configurator` pateikia komponentų pasirinkimą, biudžetą ir suderinamumo rezultatą. `src/features/supplier` pateikia tiekėjo vaizdo plokščių valdymą.
+- [Backend](backend/src/main/java/lt/kompiuteriai/backend) naudoja Java 21, Spring Boot, Spring Security, JPA ir PostgreSQL. `controller` priima HTTP užklausas, `service` vykdo taisykles, `repository` vykdo duomenų užklausas.
+- [Frontend](frontend/src) naudoja React ir TypeScript. „Docker“ jį surenka su Node.js 24 ir pateikia per Nginx. Nginx persiunčia `/api/` į Spring Boot.
+- [Compose konfigūracija](compose.yaml) aprašo tris konteinerius, duomenų tomą ir aplinkos kintamuosius.

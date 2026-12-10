@@ -25,14 +25,18 @@ public class CompanyIsolationTest {
     @Autowired private GraphicsCardService graphicsCardService;
 
     @Test
-    void shouldNotReturnGraphicsCardFromAnotherCompany() {
+    void shouldPublishNewGraphicsCardOnlyInItsOwnCatalog() {
         Company firstCompany = companyRepository.save(new Company("Izoliavimo testo įmonė A"));
         Company secondCompany = companyRepository.save(new Company("Izoliavimo testo įmonė B"));
 
-        GraphicsCard card =
-                new GraphicsCard("Antros įmonės plokštė", new BigDecimal("219.99"), 280);
-        card.setCompany(secondCompany);
-        GraphicsCard savedCard = graphicsCardRepository.saveAndFlush(card);
+        GraphicsCard savedCard =
+                graphicsCardService.createGraphicsCard(
+                        secondCompany.getId(), "Antros įmonės plokštė", new BigDecimal("219.99"), 280, 170);
+
+        assertTrue(savedCard.isPublished());
+        assertEquals(
+                savedCard.getId(),
+                graphicsCardService.getGraphicsCards(secondCompany.getId()).getFirst().getId());
 
         GraphicsCard foundCard =
                 graphicsCardService.getGraphicsCard(secondCompany.getId(), savedCard.getId());
@@ -57,11 +61,10 @@ public class CompanyIsolationTest {
         Company owner = companyRepository.save(new Company("Juodraščio savininkė"));
         Company other = companyRepository.save(new Company("Kita įmonė"));
 
-        GraphicsCard draft =
-                graphicsCardService.createGraphicsCard(
-                        owner.getId(), "Testinė RTX 4070", new BigDecimal("499.00"), 244, 220);
-
-        Long cardId = draft.getId();
+        GraphicsCard draft = new GraphicsCard("Testinė RTX 4070", new BigDecimal("499.00"), 244);
+        draft.setCompany(owner);
+        draft.setPublished(false);
+        Long cardId = graphicsCardRepository.saveAndFlush(draft).getId();
 
         assertFalse(draft.isPublished());
         assertTrue(graphicsCardService.getGraphicsCards(owner.getId()).isEmpty());

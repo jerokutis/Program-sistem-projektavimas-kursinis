@@ -3,6 +3,7 @@ package lt.kompiuteriai.backend.service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import lt.kompiuteriai.backend.model.Company;
 import lt.kompiuteriai.backend.model.ComputerBuild;
 import org.springframework.stereotype.Service;
 
@@ -27,15 +28,11 @@ public class BuildEvaluationService {
                 .add(build.computerCase().getPrice());
     }
 
-    public boolean isWithinBudget(ComputerBuild build, BigDecimal budget) {
-        BigDecimal totalPrice = calculateTotalPrice(build);
-
+    public boolean isWithinBudget(BigDecimal totalPrice, BigDecimal budget) {
         return totalPrice.compareTo(budget) <= 0;
     }
 
-    public BigDecimal calculateBudgetExcess(ComputerBuild build, BigDecimal budget) {
-        BigDecimal totalPrice = calculateTotalPrice(build);
-
+    public BigDecimal calculateBudgetExcess(BigDecimal totalPrice, BigDecimal budget) {
         if (totalPrice.compareTo(budget) > 0) {
             return totalPrice.subtract(budget);
         }
@@ -44,6 +41,10 @@ public class BuildEvaluationService {
     }
 
     public List<String> findCompatibilityIssues(ComputerBuild build) {
+        return findCompatibilityIssues(build, Company.DEFAULT_POWER_RESERVE_PERCENT);
+    }
+
+    public List<String> findCompatibilityIssues(ComputerBuild build, int powerReservePercent) {
         List<String> issues = new ArrayList<>();
 
         if (!compatibilityService.isCompatible(build.processor(), build.motherboard())) {
@@ -67,7 +68,7 @@ public class BuildEvaluationService {
         }
 
         if (!compatibilityService.isCompatible(
-                build.processor(), build.graphicsCard(), build.powerSupply())) {
+                build.processor(), build.graphicsCard(), build.powerSupply(), powerReservePercent)) {
             issues.add(
                     "Maitinimo bloko galios nepakanka pagal skaičiavimo taisyklę arba trūksta galios duomenų.");
         }

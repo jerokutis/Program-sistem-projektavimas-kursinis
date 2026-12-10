@@ -48,7 +48,6 @@ public class GraphicsCardService {
         GraphicsCard graphicsCard = new GraphicsCard(name, price, lengthMm);
         graphicsCard.setPowerConsumptionW(powerConsumptionW);
         graphicsCard.setCompany(company);
-        graphicsCard.setPublished(false);
 
         return graphicsCardRepository.save(graphicsCard);
     }
@@ -93,10 +92,11 @@ public class GraphicsCardService {
         }
 
         if (processor != null && powerSupply != null) {
+            int powerReservePercent = findCompany(companyId).getPowerReservePercent();
             List<GraphicsCard> compatibleCards = new ArrayList<>();
 
             for (GraphicsCard card : cards) {
-                if (compatibilityService.isCompatible(processor, card, powerSupply)) {
+                if (compatibilityService.isCompatible(processor, card, powerSupply, powerReservePercent)) {
                     compatibleCards.add(card);
                 }
             }

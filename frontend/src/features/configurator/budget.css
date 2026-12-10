@@ -69,6 +69,76 @@
   margin-bottom: 8px;
 }
 
+.saved-build-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.order-actions > button {
+  width: auto;
+}
+
+.order-primary:enabled {
+  background: #75d49a;
+  color: #10251a;
+}
+
+.order-primary:hover:enabled {
+  background: #98e3b4;
+}
+
+.order-cancel:enabled {
+  background: var(--field);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.assembly-order-dialog {
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: clamp(18px, 4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 20px 70px #0008;
+}
+
+.assembly-order-dialog::backdrop {
+  background: #0e0d0bb3;
+  backdrop-filter: blur(5px);
+}
+
+.assembly-order-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 1.4rem;
+}
+
+.assembly-order-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.assembly-order-form input + label {
+  margin-top: 8px;
+}
+
+.assembly-order-form .order-actions {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
 .live-total {
   display: flex;
   flex-wrap: wrap;
