@@ -104,6 +104,8 @@ Norėdami pakartoti tik [ataskaitoje](docs/saugumo_bandymas) aprašytas 14 autom
 
 Baigę testus sustabdykite testų bazę su `docker stop kompiuteriu-test-db`.
 
+## Kodo struktūra
+
 - [Backend](backend/src/main/java/lt/kompiuteriai/backend) naudoja Java 21, Spring Boot, Spring Security, JPA ir PostgreSQL. `controller` priima HTTP užklausas, `service` vykdo taisykles, `repository` vykdo duomenų užklausas.
 - [Frontend](frontend/src) naudoja React ir TypeScript. „Docker“ jį surenka su Node.js 24 ir pateikia per Nginx. Nginx persiunčia `/api/` į Spring Boot.
 - [Compose konfigūracija](compose.yaml) aprašo tris konteinerius, duomenų tomą ir aplinkos kintamuosius.
