@@ -13,7 +13,19 @@ Bandymas sėkmingas, jei serveris atmeta abu veiksmus, atsakyme negrąžina užs
 KAIP PAKARTOTI
 
 1. Paleiskite sistemą pagal README (README.md#paleidimas-su-docker) ir užpildykite naują bazę demonstraciniais duomenimis. „Baltic PC“ įmonės ID yra 1, „Nordic Systems“ – 2.
-2. Kaip pirkėjas pateikite „Nordic Systems“ užsakymą iš aštuonių demonstracinių dalių, biudžeto laukelyje įvedę 1000. Naudokite demonstracinius kontaktus.
+2. Kaip pirkėjas pasirinkite „Nordic Systems“ ir į biudžeto lauką įveskite 1000.
+   Pasirinkite šias dalis:
+
+   - Pagrindinė plokštė – Nordic B760 DDR4 (150 €)
+   - Procesorius – Nordic Core i5 (160 €)
+   - RAM – Nordic DDR4 16 GB (50 €)
+   - Vaizdo plokštė – Nordic RTX 3060 (250 €)
+   - SSD – Nordic NVMe 1 TB (70 €)
+   - Korpusas – Nordic Airflow (90 €)
+   - Aušintuvas – Nordic Tower (35 €)
+   - Maitinimo blokas – Nordic 500 W (75 €)
+
+   Bendra kaina – 880 €. Pateikite užsakymą su demonstraciniais kontaktais.
 3. Naudodami „Basic Auth“ ir nordic.admin paskyrą išsiųskite GET /api/companies/2/management/orders. Pasižymėkite užsakymo ID ir atsakymą.
 4. Su baltic.admin pakartokite sąrašo užklausą. Tada išsiųskite PUT /api/companies/2/management/orders/{id}/status su JSON {"status":"APPROVED"}. Pakartokite PUT pakeitę įmonės ID į 1 ir išlaikę tą patį užsakymo ID.
 5. Su nordic.admin pakartokite pirmąją sąrašo užklausą ir palyginkite abi atsakymų reikšmes. Vietoje {id} naudokite trečiame žingsnyje pasižymėtą užsakymo ID.
