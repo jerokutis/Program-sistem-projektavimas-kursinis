@@ -30,10 +30,7 @@ KAIP PAKARTOTI
 4. Su baltic.admin pakartokite sąrašo užklausą. Tada išsiųskite PUT /api/companies/2/management/orders/{id}/status su JSON {"status":"APPROVED"}. Pakartokite PUT pakeitę įmonės ID į 1 ir išlaikę tą patį užsakymo ID.
 5. Su nordic.admin pakartokite pirmąją sąrašo užklausą ir palyginkite abi atsakymų reikšmes. Vietoje {id} naudokite trečiame žingsnyje pasižymėtą užsakymo ID.
 
-Automatiniam bandymui paruoškite atskirą testų bazę pagal README (README.md#testai). Ji gali būti tuščia, nes integracinis testas pats sukuria įmones, paskyras ir užsakymą. Iš projekto šaknies vykdykite:
-
-cd backend
-bash ./mvnw '-Dtest=AssemblyOrderIntegrationTest#buyerCanOrderAndOnlyTheOwnerAdminCanDecide,CompanyApiSecurityTest' test
+Automatiniam bandymui naudokite JDK 21 ir paruoškite atskirą PostgreSQL testų bazę pagal README skyrių „Testai“. Integracinis testas pats sukuria įmones, paskyras ir užsakymą. Iš projekto šaknies vykdykite visą README pateiktą 14 automatinių saugumo patikrų komandų bloką.
 
 FAKTINIAI REZULTATAI
 
